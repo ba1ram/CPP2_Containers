@@ -1,1 +1,4 @@
- #include "./list/s21_list.h"
+#pragma once
+
+#include "./list/s21_list.h"
+
