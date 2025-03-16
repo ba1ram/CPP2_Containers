@@ -21,6 +21,7 @@ build:
 clang_format:
   stage: style_test
   script:
+    - cd src/
     - make style_check
 
   after_script:
@@ -30,6 +31,7 @@ clang_format:
 unit_tests:
   stage: unit_tests
   script:
+    - cd src/
     - make run_unit_test
     - make gcov_report
   after_script:
