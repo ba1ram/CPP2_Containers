@@ -3,6 +3,7 @@ stages:
   - style_test
   - unit_tests
   - deploy
+  - leaks_test
 
   
 build:
@@ -40,5 +41,15 @@ unit_tests:
     paths:
     - src/tests/coverage
     expire_in: 30 days
+  when: on_success
+  allow_failure: false
+
+leaks_test:
+  stage: leaks_test
+  script:
+    - cd src/
+    - make leaks_test
+  after_script:
+    - bash src/sendBot.sh "leaks_test"
   when: on_success
   allow_failure: false

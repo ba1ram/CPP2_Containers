@@ -36,6 +36,10 @@ style_set:
 	@make -C $(TEST_MAKE_PATH) style_set
 
 
+leaks_test: create_static_lib
+	@make -C $(TEST_MAKE_PATH) valgrind_test
+
+
 clean:
 	@make -C $(CODE_MAKE_PATH) clean -s
 	@make -C $(TEST_MAKE_PATH) clean -s
@@ -48,5 +52,6 @@ info:
 	@echo "\033[33m 	  gcov_report \033[0m -  Сформировать отчет о покрытии"
 	@echo "\033[33m          style_check \033[0m -  Проверить соответствие кода формату"
 	@echo "\033[33m            style_set \033[0m -  Установить формат кода"
+	@echo "\033[33m           leaks_test \033[0m -  Проверить на утечки"
 	@echo "\033[33m 	        clean \033[0m -  Отчистить все сгенирированные файлы"
 	@echo "\033[31m*Для получения логов команд работайте с Makefile соответствующей директории\033[0m"

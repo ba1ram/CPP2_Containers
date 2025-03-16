@@ -31,6 +31,7 @@ style_check:
 style_set:
 	cp ../../materials/linters/.clang-format .
 	clang-format -i $(FORMAT_FILES)
+	
 
 
 clean_obj_files:

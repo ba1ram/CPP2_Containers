@@ -38,6 +38,9 @@ style_set:
 	cp ../../materials/linters/.clang-format .
 	clang-format -i ./*.cpp
 
+valgrind_test: rebuild
+	valgrind --tool=memcheck --leak-check=yes ./$(EXEFILE)
+
 
 clean_obj_files:
 	rm -rf $(OBJ)
