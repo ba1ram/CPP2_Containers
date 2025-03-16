@@ -39,7 +39,7 @@ style_set:
 	clang-format -i ./*.cpp
 
 valgrind_test: rebuild
-	valgrind --tool=memcheck --leak-check=yes ./$(EXEFILE)
+	valgrind --tool=memcheck --leak-check=yes --error-exitcode=1 ./$(EXEFILE)
 
 
 clean_obj_files:
