@@ -1,0 +1,18 @@
+stages:
+  - build
+  - style
+  - test
+  - deploy
+
+  
+build:
+  stage: build
+  script:
+    - cd src/
+    - make create_static_lib
+  after_script:
+    - bash src/sendBot.sh "build"
+  artifacts:
+    paths:
+    - src/code/s21_containers.a
+    expire_in: 30 days
