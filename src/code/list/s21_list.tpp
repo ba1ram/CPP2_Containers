@@ -2,6 +2,8 @@
 
 template <typename T>
 size_t s21_list<T>::size() const {
+  int* add = new int(20);
+  *add = 20;
   return this->size_;
 }
 
