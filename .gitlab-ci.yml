@@ -1,7 +1,7 @@
 stages:
   - build
-  - style
-  - test
+  - style_test
+  - unit_tests
   - deploy
 
   
@@ -16,3 +16,27 @@ build:
     paths:
     - src/code/s21_containers.a
     expire_in: 30 days
+  allow_failure: false
+
+clang_format:
+  stage: style_test
+  script:
+    - make style_check
+
+  after_script:
+    - bash src/sendBot.sh "style_test"
+  allow_failure: false
+
+unit_tests:
+  stage: unit_tests
+  script:
+    - make run_unit_test
+    - make gcov_report
+  after_script:
+    - bash src/sendBot.sh "unit_tests"
+  artifacts:
+    paths:
+    - src/tests/coverage
+    expire_in: 30 days
+  when: on_success
+  allow_failure: false

@@ -24,12 +24,20 @@ build : $(OBJ)
 
 rebuild : clean build
 
-
 gcov_report: 
 	mkdir -p coverage && cd coverage
 	lcov --capture --directory . --output-file coverage/coverage.info
 	lcov --remove coverage/coverage.info '*/unit_test/*' '/usr/*' '11/*' -o coverage/coverage.info
 	genhtml -o coverage/report coverage/coverage.info
+
+style_check:
+	cp ../../materials/linters/.clang-format .
+	clang-format -n -Werror ./*.cpp
+
+style_set:
+	cp ../../materials/linters/.clang-format .
+	clang-format -i ./*.cpp
+
 
 clean_obj_files:
 	rm -rf $(OBJ)
@@ -42,5 +50,8 @@ clean_gcov_file:
 	rm -rf ./*.gcno 
 	rm -rf ./*.gcda
 
-clean : clean_obj_files clean_exe_file clean_gcov_file
+clean_clang_file:
+	rm -rf ./.clang-format
+
+clean : clean_obj_files clean_exe_file clean_gcov_file clean_clang_file
 	
