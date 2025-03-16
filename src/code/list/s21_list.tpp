@@ -1,7 +1,11 @@
 #include "s21_list.h"
 
+template <typename T>
+size_t s21_list<T>::size() const{
+    return this->size_;
+}
 
 template <typename T>
-void s21_list<T>::test_method() {
-    std::cout << "Test print" << std::endl;
+bool s21_list<T>::empty(){
+    return this->size_ == 0;
 }

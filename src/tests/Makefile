@@ -2,6 +2,8 @@ MAKEFLAGS += --no-print-directory
 
 COMP=g++
 COMP_FLAGS=-std=c++17 -Werror -Wextra -Wall
+TEST_LIB_FLAGS=-lgtest -pthread
+GFLAGS = --coverage -fprofile-arcs -ftest-coverage
 STYLE_FLAGS=-style=Google
 
 LIB_NAME = s21_containers.a
@@ -15,14 +17,19 @@ OBJ=$(CPP_SRC:.cpp=.o)
 
 
 %.o: %.cpp
-	$(COMP) $(COMP_FLAGS) -c $< -o $@
+	$(COMP) $(COMP_FLAGS) $(GFLAGS) -c $< -o $@
 
 build : $(OBJ)
-	$(COMP) $(OBJ) -L$(LIB_PATH) -l:$(LIB_NAME) -o $(EXEFILE)
+	$(COMP) $(OBJ) -L$(LIB_PATH) -l:$(LIB_NAME) $(TEST_LIB_FLAGS) $(GFLAGS) -o $(EXEFILE)
 
 rebuild : clean build
 
 
+gcov_report: 
+	mkdir -p coverage && cd coverage
+	lcov --capture --directory . --output-file coverage/coverage.info
+	lcov --remove coverage/coverage.info '*/unit_test/*' '/usr/*' '11/*' -o coverage/coverage.info
+	genhtml -o coverage/report coverage/coverage.info
 
 clean_obj_files:
 	rm -rf $(OBJ)
@@ -30,5 +37,10 @@ clean_obj_files:
 clean_exe_file:
 	rm -rf $(EXEFILE)
 
-clean : clean_obj_files clean_exe_file
+clean_gcov_file:
+	rm -rf ./coverage
+	rm -rf ./*.gcno 
+	rm -rf ./*.gcda
+
+clean : clean_obj_files clean_exe_file clean_gcov_file
 	

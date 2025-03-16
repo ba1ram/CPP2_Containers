@@ -1,11 +1,6 @@
-#include "../code/s21_containers.h"
+#include <gtest/gtest.h>
 
-int main(){
-
-
-    s21_list<int> testList;
-
-    testList.test_method();
-
-    return 0;
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

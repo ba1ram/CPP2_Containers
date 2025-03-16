@@ -18,22 +18,13 @@ template <typename T>
 class s21_list{
     Node<T>* head;
     Node<T>* tail;
-    size_t size;
+    size_t size_;
 
 public:
-    s21_list() : head(nullptr), tail(nullptr), size(0) {}
+    s21_list() : head(nullptr), tail(nullptr), size_(0) {}
 
-    void test_method();
-
-
-
-
-
-
-
-
-
-
+    size_t size() const;
+    bool empty();
 
 };
 
