@@ -6,5 +6,5 @@ TEST(s21_ListTest, CreateTest) {
   s21_list<int> ls;
 
   EXPECT_TRUE(ls.empty());  // Проверка, что список пуст
-  EXPECT_EQ(ls.size(), 1);
+  EXPECT_EQ(ls.size(), 0);
 }
