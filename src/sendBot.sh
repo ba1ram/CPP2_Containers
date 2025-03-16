@@ -1,6 +1,6 @@
 #!/bin/bash
 
-BOT_TOKEN="8148370014:AAEBiss2xsNLIqt470LjHW9FCSJnHuAgVEI"
+BOT_TOKEN="7664279096:AAHCvUxv-lJHygu5CrDDOpaBz4__029rKI4"
 URL="https://api.telegram.org/bot$BOT_TOKEN/sendMessage"
 ID="903400438"
 
