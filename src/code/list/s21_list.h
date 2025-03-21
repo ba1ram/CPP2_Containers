@@ -1,22 +1,38 @@
 #pragma once
 #include <cstddef>
-#include <iostream>
 
 namespace s21 {
 
 template <typename T>
-struct Node {
-  T data;
-  Node* prev;
-  Node* next;
-
-  Node(const T& value) : data(value), prev(nullptr), next(nullptr) {}
-};
-
-template <typename T>
 class s21_list {
-  Node<T>* head;
-  Node<T>* tail;
+ private:
+  struct Node {
+    T data;
+    Node* prev;
+    Node* next;
+
+    Node(const T& value) : data(value), prev(nullptr), next(nullptr) {}
+  };
+
+  class Iterator {
+   public:
+    Iterator(Node* node) : current(node) {}
+    T& operator*() { return current->data; }
+    Iterator& operator++() {
+      current = current->next;
+      return *this;
+    }
+    bool operator!=(const Iterator& other) const {
+      return current != other.current;
+    }
+    Node* getCurrent() const { return current; }
+
+   private:
+    Node* current;
+  };
+
+  Node* head;
+  Node* tail;
   size_t size_;
 
  public:
@@ -37,11 +53,11 @@ class s21_list {
   void pop_front();
   T& front();
   T& back();
-  //  void insert(iterator pos, const T& value);
+  void insert(Iterator pos, const T& value);
   //  void erase(iterator pos);
 
-  // iterator begin();
-  // iterator end();
+  Iterator begin() { return Iterator(head); }
+  Iterator end() { return Iterator(nullptr); }
   // const_iterator cbegin() const;
   // const_iterator cend() const;
   // reverse_iterator rbegin();

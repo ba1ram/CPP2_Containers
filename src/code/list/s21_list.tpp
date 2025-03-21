@@ -20,7 +20,7 @@ bool s21_list<T>::empty() {
 template <typename T>
 void s21_list<T>::clear() {
   while (head != nullptr) {
-    Node<T>* temp = head;
+    Node* temp = head;
     head = head->next;
     delete temp;
   }
@@ -30,7 +30,7 @@ void s21_list<T>::clear() {
 
 template <typename T>
 void s21_list<T>::push_back(const T& value) {
-  Node<T>* newNode = new Node(value);
+  Node* newNode = new Node(value);
   if (tail == nullptr) {
     head = tail = newNode;
   } else {
@@ -43,7 +43,7 @@ void s21_list<T>::push_back(const T& value) {
 
 template <typename T>
 void s21_list<T>::push_front(const T& value) {
-  Node<T>* newNode = new Node(value);
+  Node* newNode = new Node(value);
   if (head == nullptr) {
     tail = head = newNode;
   } else {
@@ -57,7 +57,7 @@ void s21_list<T>::push_front(const T& value) {
 template <typename T>
 void s21_list<T>::pop_back() {
   if (tail != nullptr) {
-    Node<T>* temp = tail;
+    Node* temp = tail;
     if (tail->prev != nullptr) {
       tail = tail->prev;
       tail->next = nullptr;
@@ -72,7 +72,7 @@ void s21_list<T>::pop_back() {
 template <typename T>
 void s21_list<T>::pop_front() {
   if (head != nullptr) {
-    Node<T>* temp = head;
+    Node* temp = head;
     if (head->next != nullptr) {
       head = head->next;
       head->prev = nullptr;
@@ -98,4 +98,33 @@ T& s21_list<T>::back() {
     throw std::out_of_range("List is empty");
   }
   return tail->data;
+}
+
+template <typename T>
+void s21_list<T>::insert(Iterator pos, const T& value) {
+  Node* newNode = new Node(value);
+  Node* current = pos.getCurrent();
+
+  if (current == nullptr) {
+    if (tail != nullptr) {
+      tail->next = newNode;
+      newNode->prev = tail;
+      tail = newNode;
+    } else {
+      head = tail = newNode;
+    }
+  } else {
+    newNode->next = current;
+    newNode->prev = current->prev;
+
+    if (current->prev != nullptr) {
+      current->prev->next = newNode;
+    } else {
+      head = newNode;
+    }
+
+    current->prev = newNode;
+  }
+
+  size_++;
 }
