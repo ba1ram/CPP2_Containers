@@ -1,5 +1,7 @@
 #include "s21_list.h"
 
+using namespace s21;
+
 template <typename T>
 s21_list<T>::~s21_list() {
   this->clear();
@@ -50,4 +52,34 @@ void s21_list<T>::push_front(const T& value) {
     head = newNode;
   }
   size_++;
+}
+
+template <typename T>
+void s21_list<T>::pop_back() {
+  if (tail != nullptr) {
+    Node<T>* temp = tail;
+    if (tail->prev != nullptr) {
+      tail = tail->prev;
+      tail->next = nullptr;
+    } else {
+      head = tail = nullptr;
+    }
+    delete temp;
+    size_--;
+  }
+}
+
+template <typename T>
+void s21_list<T>::pop_front() {
+  if (head != nullptr) {
+    Node<T>* temp = head;
+    if (head->next != nullptr) {
+      head = head->next;
+      head->prev = nullptr;
+    } else {
+      head = tail = nullptr;
+    }
+    delete temp;
+    size_--;
+  }
 }

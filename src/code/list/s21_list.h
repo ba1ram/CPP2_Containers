@@ -2,6 +2,8 @@
 #include <cstddef>
 #include <iostream>
 
+namespace s21 {
+
 template <typename T>
 struct Node {
   T data;
@@ -31,12 +33,12 @@ class s21_list {
 
   void push_back(const T& value);
   void push_front(const T& value);
-  // void pop_back();
-  // void pop_front();
+  void pop_back();
+  void pop_front();
   // T& front();
-  // T& back();
-  // void insert(iterator pos, const T& value);
-  // void erase(iterator pos);
+  //  T& back();
+  //  void insert(iterator pos, const T& value);
+  //  void erase(iterator pos);
 
   // iterator begin();
   // iterator end();
@@ -54,5 +56,7 @@ class s21_list {
   bool empty();
   void clear();
 };
+
+}  // namespace s21
 
 #include "s21_list.tpp"

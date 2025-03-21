@@ -47,3 +47,29 @@ TEST(s21_ListTest, PushFrontTest) {
   EXPECT_FALSE(ls.empty());
   EXPECT_EQ(ls.size(), 2);
 }
+
+TEST(s21_ListTest, PopBackTest) {
+  s21_list<int> ls;
+
+  ls.push_front(12);
+  ls.push_front(13);
+  EXPECT_EQ(ls.size(), 2);
+  ls.pop_back();
+  EXPECT_EQ(ls.size(), 1);
+  ls.pop_back();
+  EXPECT_TRUE(ls.empty());
+  EXPECT_EQ(ls.size(), 0);
+}
+
+TEST(s21_ListTest, PopFrontTest) {
+  s21_list<int> ls;
+
+  ls.push_front(12);
+  ls.push_front(13);
+  EXPECT_EQ(ls.size(), 2);
+  ls.pop_front();
+  EXPECT_EQ(ls.size(), 1);
+  ls.pop_front();
+  EXPECT_TRUE(ls.empty());
+  EXPECT_EQ(ls.size(), 0);
+}
