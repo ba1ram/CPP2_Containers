@@ -38,3 +38,12 @@ TEST(s21_ListTest, PushBackTest) {
   EXPECT_FALSE(ls.empty());
   EXPECT_EQ(ls.size(), 2);
 }
+
+TEST(s21_ListTest, PushFrontTest) {
+  s21_list<int> ls;
+
+  ls.push_front(12);
+  ls.push_front(13);
+  EXPECT_FALSE(ls.empty());
+  EXPECT_EQ(ls.size(), 2);
+}

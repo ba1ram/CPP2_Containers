@@ -30,7 +30,7 @@ class s21_list {
   // bool operator!=(const List& other) const;
 
   void push_back(const T& value);
-  // void push_front(const T& value);
+  void push_front(const T& value);
   // void pop_back();
   // void pop_front();
   // T& front();

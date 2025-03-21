@@ -38,3 +38,16 @@ void s21_list<T>::push_back(const T& value) {
   }
   size_++;
 }
+
+template <typename T>
+void s21_list<T>::push_front(const T& value) {
+  Node<T>* newNode = new Node(value);
+  if (head == nullptr) {
+    tail = head = newNode;
+  } else {
+    head->prev = newNode;
+    newNode->next = head;
+    head = newNode;
+  }
+  size_++;
+}
