@@ -128,3 +128,26 @@ void s21_list<T>::insert(Iterator pos, const T& value) {
 
   size_++;
 }
+
+template <typename T>
+void s21_list<T>::erase(Iterator pos) {
+  Node* current = pos.getCurrent();  // Исправлено: curret -> current
+  if (current != nullptr) {
+    if (current->prev != nullptr) {
+      current->prev->next =
+          current->next;  // Связываем предыдущий узел с следующим
+    } else {
+      head = current->next;  // Если current — это голова, обновляем head
+    }
+
+    if (current->next != nullptr) {
+      current->next->prev =
+          current->prev;  // Связываем следующий узел с предыдущим
+    } else {
+      tail = current->prev;  // Если current — это хвост, обновляем tail
+    }
+
+    delete current;  // Удаляем узел
+    size_--;         // Уменьшаем размер списка
+  }
+}

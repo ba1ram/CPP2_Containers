@@ -140,3 +140,52 @@ TEST(s21_ListTest, InsertTest) {
   EXPECT_EQ(ls.back(), 30);  // Последний элемент теперь 30
   EXPECT_EQ(ls.size(), 6);  // Размер списка должен быть 6
 }
+
+TEST(s21_ListTest, EraseTest) {
+  s21_list<int> ls;
+
+  // 1. Удаление из пустого списка
+  auto it = ls.begin();
+  EXPECT_NO_THROW(ls.erase(it));  // Не должно быть ошибки
+
+  // 2. Удаление единственного элемента
+  ls.push_back(10);
+  it = ls.begin();
+  ls.erase(it);
+  EXPECT_TRUE(ls.empty());  // Список должен быть пустым
+  EXPECT_EQ(ls.size(), 0);  // Размер списка должен быть 0
+
+  // 3. Удаление первого элемента (головы)
+  ls.push_back(10);
+  ls.push_back(20);
+  ls.push_back(30);
+  it = ls.begin();
+  ls.erase(it);               // Удаляем 10
+  EXPECT_EQ(ls.front(), 20);  // Первый элемент теперь 20
+  EXPECT_EQ(ls.size(), 2);  // Размер списка должен быть 2
+
+  // 4. Удаление последнего элемента (хвоста)
+  it = ls.begin();
+  ++it;                      // Перемещаем итератор на 30
+  ls.erase(it);              // Удаляем 30
+  EXPECT_EQ(ls.back(), 20);  // Последний элемент теперь 20
+  EXPECT_EQ(ls.size(), 1);  // Размер списка должен быть 1
+
+  // 5. Удаление элемента из середины списка
+  ls.push_back(30);
+  ls.push_back(40);
+  it = ls.begin();
+  ++it;                       // Перемещаем итератор на 30
+  ls.erase(it);               // Удаляем 30
+  EXPECT_EQ(ls.front(), 20);  // Первый элемент теперь 20
+  EXPECT_EQ(ls.back(), 40);  // Последний элемент теперь 40
+  EXPECT_EQ(ls.size(), 2);  // Размер списка должен быть 2
+
+  // 6. Проверка размера списка после удаления
+  it = ls.begin();
+  ls.erase(it);             // Удаляем 20
+  EXPECT_EQ(ls.size(), 1);  // Размер списка должен быть 1
+  ls.erase(ls.begin());     // Удаляем 40
+  EXPECT_TRUE(ls.empty());  // Список должен быть пустым
+  EXPECT_EQ(ls.size(), 0);  // Размер списка должен быть 0
+}

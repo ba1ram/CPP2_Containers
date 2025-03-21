@@ -54,7 +54,7 @@ class s21_list {
   T& front();
   T& back();
   void insert(Iterator pos, const T& value);
-  //  void erase(iterator pos);
+  void erase(Iterator pos);
 
   Iterator begin() { return Iterator(head); }
   Iterator end() { return Iterator(nullptr); }
