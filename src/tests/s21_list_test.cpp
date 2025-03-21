@@ -73,3 +73,38 @@ TEST(s21_ListTest, PopFrontTest) {
   EXPECT_TRUE(ls.empty());
   EXPECT_EQ(ls.size(), 0);
 }
+
+TEST(s21_ListTest, FrontTest) {
+  s21_list<int> ls;
+
+  ls.push_front(12);
+  ls.push_front(13);
+  ls.push_back(17);
+
+  EXPECT_EQ(ls.front(), 13);
+}
+
+TEST(s21_ListTest, FrontTest1) {
+  s21_list<int> ls;
+
+  // Ожидаем, что вызов ls.front() выбросит исключение std::out_of_range
+  EXPECT_THROW(ls.front(), std::out_of_range);
+}
+
+TEST(s21_ListTest, BackTest) {
+  s21_list<int> ls;
+
+  ls.push_front(12);
+  ls.push_front(13);
+  ls.push_back(17);
+  ls.push_back(18);
+
+  EXPECT_EQ(ls.back(), 18);
+}
+
+TEST(s21_ListTest, BackTest1) {
+  s21_list<int> ls;
+
+  // Ожидаем, что вызов ls.front() выбросит исключение std::out_of_range
+  EXPECT_THROW(ls.back(), std::out_of_range);
+}

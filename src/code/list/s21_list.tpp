@@ -83,3 +83,19 @@ void s21_list<T>::pop_front() {
     size_--;
   }
 }
+
+template <typename T>
+T& s21_list<T>::front() {
+  if (head == nullptr) {
+    throw std::out_of_range("List is empty");
+  }
+  return head->data;
+}
+
+template <typename T>
+T& s21_list<T>::back() {
+  if (tail == nullptr) {
+    throw std::out_of_range("List is empty");
+  }
+  return tail->data;
+}

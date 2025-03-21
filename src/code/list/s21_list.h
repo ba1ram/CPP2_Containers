@@ -35,8 +35,8 @@ class s21_list {
   void push_front(const T& value);
   void pop_back();
   void pop_front();
-  // T& front();
-  //  T& back();
+  T& front();
+  T& back();
   //  void insert(iterator pos, const T& value);
   //  void erase(iterator pos);
 
