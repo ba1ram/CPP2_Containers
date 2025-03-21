@@ -8,3 +8,33 @@ TEST(s21_ListTest, CreateTest) {
   EXPECT_TRUE(ls.empty());  // Проверка, что список пуст
   EXPECT_EQ(ls.size(), 0);
 }
+
+TEST(s21_ListTest, SizeTest) {
+  s21_list<int> ls;
+
+  ls.push_back(1);
+  EXPECT_FALSE(ls.empty());  // Проверка, что список пуст
+  EXPECT_EQ(ls.size(), 1);
+}
+
+TEST(s21_ListTest, ClearTest) {
+  s21_list<int> ls;
+  ls.clear();
+  EXPECT_EQ(ls.size(), 0);
+}
+
+TEST(s21_ListTest, ClearTest1) {
+  s21_list<int> ls;
+  ls.push_back(1);
+  ls.clear();
+  EXPECT_EQ(ls.size(), 0);
+}
+
+TEST(s21_ListTest, PushBackTest) {
+  s21_list<int> ls;
+
+  ls.push_back(12);
+  ls.push_back(13);
+  EXPECT_FALSE(ls.empty());
+  EXPECT_EQ(ls.size(), 2);
+}
