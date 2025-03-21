@@ -25,10 +25,47 @@ class s21_list {
     bool operator!=(const Iterator& other) const {
       return current != other.current;
     }
+    bool operator==(const Iterator& other) const {
+      return current == other.current;
+    }
+
     Node* getCurrent() const { return current; }
 
    private:
     Node* current;
+  };
+
+  class Const_Iterator {
+   public:
+    // Конструктор
+    Const_Iterator(const Node* node) : current(node) {}
+    // Оператор разыменования (константный)
+    const T& operator*() const { return current->data; }
+    // Префиксный инкремент
+    Const_Iterator& operator++() {
+      current = current->next;
+      return *this;
+    }
+    // Постфиксный инкремент
+    Const_Iterator operator++(int) {
+      Const_Iterator temp = *this;
+      ++(*this);
+      return temp;
+    }
+    // Оператор неравенства
+    bool operator!=(const Const_Iterator& other) const {
+      return current != other.current;
+    }
+    // Оператор равенства
+    bool operator==(const Const_Iterator& other) const {
+      return current == other.current;
+    }
+
+    // Метод для получения текущего узла (константный)
+    const Node* getCurrent() const { return current; }
+
+   private:
+    const Node* current;  // Указатель на константный узел
   };
 
   Node* head;
