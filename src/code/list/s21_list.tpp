@@ -3,8 +3,51 @@
 using namespace s21;
 
 template <typename T>
+s21_list<T>::s21_list(const s21_list& other)
+    : head(nullptr), tail(nullptr), size_(0) {
+  // Поэлементно копируем данные из other в текущий список
+  for (const Node* curr = other.head; curr != nullptr; curr = curr->next) {
+    push_back(curr->data);
+  }
+}
+template <typename T>
+s21_list<T>::s21_list(s21_list&& other) noexcept
+    : head(other.head), tail(other.tail), size_(other.size_) {
+  // Обнуляем other, чтобы деструктор не удалил узлы
+  other.head = nullptr;
+  other.tail = nullptr;
+  other.size_ = 0;
+}
+template <typename T>
+s21_list<T>::s21_list(size_t n) : head(nullptr), tail(nullptr), size_(0) {
+  for (size_t i = 0; i < n; ++i) {
+    push_back(T());  // Добавляем элемент со значением по умолчанию
+  }
+}
+template <typename T>
+s21_list<T>::s21_list(std::initializer_list<T> const& items)
+    : head(nullptr), tail(nullptr), size_(0) {
+  for (const auto& item : items) {
+    push_back(item);  // Добавляем элементы один за другим
+  }
+}
+
+template <typename T>
 s21_list<T>::~s21_list() {
   this->clear();
+}
+
+template <typename T>
+s21_list<T>& s21_list<T>::operator=(const s21_list& other) {
+  if (this != &other) {  // Проверка на самоприсваивание
+    clear();             // Удаляем текущие элементы
+
+    // Копируем элементы из other
+    for (const Node* curr = other.head; curr != nullptr; curr = curr->next) {
+      push_back(curr->data);
+    }
+  }
+  return *this;  // Поддержка цепочки присваиваний
 }
 
 template <typename T>
@@ -149,5 +192,97 @@ void s21_list<T>::erase(Iterator pos) {
 
     delete current;  // Удаляем узел
     size_--;         // Уменьшаем размер списка
+  }
+}
+
+template <typename T>
+void s21_list<T>::swap(s21_list& other) {
+  // Обмен указателями на голову
+  std::swap(head, other.head);
+
+  // Обмен указателями на хвост
+  std::swap(tail, other.tail);
+
+  // Обмен размерами
+  std::swap(size_, other.size_);
+}
+
+template <typename T>
+void s21_list<T>::merge(s21_list& other) {
+  if (this == &other) {
+    return;  // Нельзя объединить список с самим собой
+  }
+
+  // Создаем временный список для результата
+  s21_list<T> merged;
+
+  // Итераторы для обоих списков
+  Node* curr1 = head;
+  Node* curr2 = other.head;
+
+  // Слияние двух отсортированных списков
+  while (curr1 != nullptr && curr2 != nullptr) {
+    if (curr1->data <= curr2->data) {
+      merged.push_back(curr1->data);
+      curr1 = curr1->next;
+    } else {
+      merged.push_back(curr2->data);
+      curr2 = curr2->next;
+    }
+  }
+
+  // Добавляем оставшиеся элементы из первого списка
+  while (curr1 != nullptr) {
+    merged.push_back(curr1->data);
+    curr1 = curr1->next;
+  }
+
+  // Добавляем оставшиеся элементы из второго списка
+  while (curr2 != nullptr) {
+    merged.push_back(curr2->data);
+    curr2 = curr2->next;
+  }
+
+  // Заменяем текущий список на merged
+  clear();
+  head = merged.head;
+  tail = merged.tail;
+  size_ = merged.size_;
+
+  // "Обнуляем" merged, чтобы деструктор не удалил узлы
+  merged.head = nullptr;
+  merged.tail = nullptr;
+  merged.size_ = 0;
+
+  other.clear();
+}
+
+// insert_many для Iterator
+template <typename T>
+template <typename... Args>
+typename s21_list<T>::Iterator s21_list<T>::insert_many(Iterator pos,
+                                                        Args&&... args) {
+  (void)std::initializer_list<int>{
+      (void(insert(pos, std::forward<Args>(args))), 0)...};
+  return pos;
+}
+
+// insert_many_back
+template <typename T>
+template <typename... Args>
+void s21_list<T>::insert_many_back(Args&&... args) {
+  (void)std::initializer_list<int>{
+      (void(push_back(std::forward<Args>(args))), 0)...};
+}
+
+template <typename T>
+template <typename... Args>
+void s21_list<T>::insert_many_front(Args&&... args) {
+  // Создаем временный массив для сохранения порядка
+  std::array<T, sizeof...(Args)> temp_args{std::forward<Args>(args)...};
+
+  // Вставляем элементы в обратном порядке
+  for (auto it = temp_args.rbegin(); it != temp_args.rend(); ++it) {
+    push_front(*it);
   }
 }

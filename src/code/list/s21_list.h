@@ -22,11 +22,24 @@ class s21_list {
       current = current->next;
       return *this;
     }
+    Iterator operator++(int) {
+      Iterator tmp = *this;
+      current = current->next;
+      return tmp;
+    }
+    Iterator& operator--() {
+      current = current->prev;
+      return *this;
+    }
     bool operator!=(const Iterator& other) const {
       return current != other.current;
     }
     bool operator==(const Iterator& other) const {
       return current == other.current;
+    }
+
+    Iterator const_cast_to_iterator() const {
+      return Iterator(const_cast<Node*>(current));
     }
 
     Node* getCurrent() const { return current; }
@@ -60,7 +73,9 @@ class s21_list {
     bool operator==(const Const_Iterator& other) const {
       return current == other.current;
     }
-
+    Const_Iterator const_cast_to_iterator() const {
+      return Const_Iterator(const_cast<Node*>(current));
+    }
     // Метод для получения текущего узла (константный)
     const Node* getCurrent() const { return current; }
 
@@ -74,15 +89,14 @@ class s21_list {
 
  public:
   s21_list() : head(nullptr), tail(nullptr), size_(0) {}
-  // s21_list(const List& other); // Конструктор копирования
-  // s21_list(List&& other) noexcept; // Конструктор перемещения
+  s21_list(const s21_list& other);
+  s21_list(s21_list&& other) noexcept;
+  s21_list(size_t n);
+  s21_list(std::initializer_list<T> const& items);
+
   ~s21_list();  // Деструктор
 
-  // List& operator=(const List& other); // Копирующее присваивание
-  // List& operator=(List&& other) noexcept; // Перемещающее присваивание
-
-  // bool operator==(const List& other) const;
-  // bool operator!=(const List& other) const;
+  s21_list& operator=(const s21_list& other);  // Копирующее присваивание
 
   void push_back(const T& value);
   void push_front(const T& value);
@@ -95,15 +109,20 @@ class s21_list {
 
   Iterator begin() { return Iterator(head); }
   Iterator end() { return Iterator(nullptr); }
-  // const_iterator cbegin() const;
-  // const_iterator cend() const;
-  // reverse_iterator rbegin();
-  // reverse_iterator rend();
+  Const_Iterator cbegin() const { return Const_Iterator(head); };
+  Const_Iterator cend() const { return Const_Iterator(nullptr); };
 
-  // void swap(List& other);
-  // void merge(List& other);
-  // void sort();
-  // void reverse();
+  void swap(s21_list& other);
+  void merge(s21_list& other);
+
+  template <typename... Args>
+  Iterator insert_many(Iterator pos, Args&&... args);
+
+  template <typename... Args>
+  void insert_many_back(Args&&... args);
+
+  template <typename... Args>
+  void insert_many_front(Args&&... args);
 
   size_t size() const;
   bool empty();
