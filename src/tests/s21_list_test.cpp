@@ -216,7 +216,7 @@ TEST(s21_ListTest, EraseTest) {
   EXPECT_EQ(ls.size(), 0);  // Размер списка должен быть 0
 }
 
-TEST(s21ListTest, CopyAssignment) {
+TEST(s21_ListTest, CopyAssignment) {
   s21_list<int> list1 = {1, 2, 3};
   s21_list<int> list2;
   list2 = list1;  // Копируем list1 в list2
@@ -230,7 +230,7 @@ TEST(s21ListTest, CopyAssignment) {
   ASSERT_EQ(list1.size(), 3);
 }
 
-TEST(s21ListTest, SwapNonEmptyLists) {
+TEST(s21_ListTest, SwapNonEmptyLists) {
   s21_list<int> list1 = {1, 2, 3};
   s21_list<int> list2 = {4, 5, 6, 7};
 
@@ -247,7 +247,7 @@ TEST(s21ListTest, SwapNonEmptyLists) {
   ASSERT_EQ(list2.back(), 3);
 }
 
-TEST(s21ListTest, MergeSortedLists) {
+TEST(s21_ListTest, MergeSortedLists) {
   s21_list<int> list1 = {1, 3, 5};
   s21_list<int> list2 = {2, 4, 6};
 
@@ -262,7 +262,7 @@ TEST(s21ListTest, MergeSortedLists) {
   ASSERT_TRUE(list2.empty());
 }
 
-TEST(s21ListTest, MergeSortedLists1) {
+TEST(s21_ListTest, MergeSortedLists1) {
   s21_list<int> list1 = {1, 3, 5};
 
   list1.merge(list1);
@@ -271,7 +271,7 @@ TEST(s21ListTest, MergeSortedLists1) {
   ASSERT_EQ(list1.size(), 3);
 }
 
-TEST(s21ListTest, MergeSortedLists2) {
+TEST(s21_ListTest, MergeSortedLists2) {
   s21_list<int> list1 = {1, 3, 5, 3, 7};
   s21_list<int> list2 = {2, 4, 6};
 
@@ -285,7 +285,7 @@ TEST(s21ListTest, MergeSortedLists2) {
   // Проверяем, что list2 пуст
   ASSERT_TRUE(list2.empty());
 }
-TEST(s21ListTest, InsertMany) {
+TEST(s21_ListTest, InsertMany) {
   s21_list<int> list = {1, 2, 3};
   auto it = list.begin();
   ++it;  // Итератор указывает на 2
@@ -306,7 +306,7 @@ TEST(s21ListTest, InsertMany) {
   ++check;
   ASSERT_EQ(*check, 3);
 }
-TEST(s21ListTest, InsertManyMiddle) {
+TEST(s21_ListTest, InsertManyMiddle) {
   s21_list<int> list = {1, 2, 5};
   auto it = list.begin();
   ++it;
@@ -323,7 +323,7 @@ TEST(s21ListTest, InsertManyMiddle) {
   EXPECT_EQ(*check, 5);
 }
 
-TEST(s21ListTest, InsertManyBegin) {
+TEST(s21_ListTest, InsertManyBegin) {
   s21_list<int> list = {3, 4};
   auto it = list.begin();
 
@@ -337,7 +337,7 @@ TEST(s21ListTest, InsertManyBegin) {
   EXPECT_EQ(*check, 4);
 }
 
-TEST(s21ListTest, InsertManyEnd) {
+TEST(s21_ListTest, InsertManyEnd) {
   s21_list<int> list = {1, 2};
 
   list.insert_many(list.end(), 3, 4);  // Вставляем в конец
@@ -350,7 +350,7 @@ TEST(s21ListTest, InsertManyEnd) {
   EXPECT_EQ(*check, 4);
 }
 
-TEST(s21ListTest, InsertManyEmpty) {
+TEST(s21_ListTest, InsertManyEmpty) {
   s21_list<int> list;
 
   list.insert_many(list.begin(), 1, 2, 3);  // Вставка в пустой список
@@ -362,7 +362,7 @@ TEST(s21ListTest, InsertManyEmpty) {
   EXPECT_EQ(*check, 3);
 }
 
-TEST(s21ListTest, InsertManyBackNonEmpty) {
+TEST(s21_ListTest, InsertManyBackNonEmpty) {
   s21_list<int> list = {1, 2};
 
   list.insert_many_back(3, 4, 5);
@@ -376,7 +376,7 @@ TEST(s21ListTest, InsertManyBackNonEmpty) {
   EXPECT_EQ(*it, 5);
 }
 
-TEST(s21ListTest, InsertManyBackEmpty) {
+TEST(s21_ListTest, InsertManyBackEmpty) {
   s21_list<int> list;
 
   list.insert_many_back(1, 2);
@@ -387,7 +387,7 @@ TEST(s21ListTest, InsertManyBackEmpty) {
   EXPECT_EQ(*it, 2);
 }
 
-TEST(s21ListTest, InsertManyBackSingleArg) {
+TEST(s21_ListTest, InsertManyBackSingleArg) {
   s21_list<std::string> list;
 
   list.insert_many_back("hello");
@@ -396,7 +396,7 @@ TEST(s21ListTest, InsertManyBackSingleArg) {
   EXPECT_EQ(list.front(), "hello");
 }
 
-TEST(s21ListTest, InsertManyFrontNonEmpty) {
+TEST(s21_ListTest, InsertManyFrontNonEmpty) {
   s21_list<int> list = {4, 5};
 
   list.insert_many_front(1, 2, 3);
@@ -410,7 +410,7 @@ TEST(s21ListTest, InsertManyFrontNonEmpty) {
   EXPECT_EQ(*it, 5);
 }
 
-TEST(s21ListTest, InsertManyFrontEmpty) {
+TEST(s21_ListTest, InsertManyFrontEmpty) {
   s21_list<int> list;
 
   list.insert_many_front(1, 2, 3);
