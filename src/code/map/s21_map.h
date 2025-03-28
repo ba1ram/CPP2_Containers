@@ -3,20 +3,19 @@
 
 namespace s21 {
 
+enum RBTreeColor { RED, BLACK };
 // Узел дерева
 template <typename Key, typename Value>
 class RBNode {
  public:
-  enum Color { RED, BLACK };
-
   Key key;
   Value value;
-  Color color;
+  RBTreeColor color;
   RBNode* left;
   RBNode* right;
   RBNode* parent;
 
-  RBNode(const Key& k, const Value& v, Color c = RED)
+  RBNode(const Key& k, const Value& v, RBTreeColor c = RED)
       : key(k),
         value(v),
         color(c),
@@ -34,6 +33,16 @@ class s21_map {
   size_t size_;
 
  public:
+  s21_map() : size_(0) {
+    nil = new RBNode<Key, Value>(Key(), Value(), BLACK);
+    nil->left = nil;
+    nil->right = nil;
+    nil->parent = nil;
+    root = nil;
+  }
+  ~s21_map() {
+    delete nil;  // Освобождаем память, выделенную для nil-узла
+  }
   size_t size();
 };
 
