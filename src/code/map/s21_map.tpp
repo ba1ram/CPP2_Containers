@@ -2,6 +2,63 @@
 using namespace s21;
 
 template <typename Key, typename Value>
+class s21_map<Key, Value>::const_iterator {
+  const RBNode<Key, Value>* current;
+  const s21_map<Key, Value>* map;
+
+ public:
+  const_iterator() : current(nullptr), map(nullptr) {}
+  const_iterator(const RBNode<Key, Value>* node, const s21_map<Key, Value>* m)
+      : current(node), map(m) {}
+
+  const value_type& operator*() const {
+    if (current == nullptr || current == map->nil) {
+      throw std::out_of_range("Dereferencing invalid iterator");
+    }
+    // Создаем временную пару с немодифицируемым ключом
+    static std::pair<const Key, Value> temp;
+    const_cast<Key&>(temp.first) =
+        current->key;  // Безопасно, так как temp - временный объект
+    temp.second = current->value;
+    return temp;
+  }
+
+  const value_type* operator->() const { return &(operator*()); }
+  const_iterator& operator++() {
+    if (current == map->nil) return *this;
+
+    if (current->right != map->nil) {
+      current = current->right;
+      while (current->left != map->nil) {
+        current = current->left;
+      }
+    } else {
+      const RBNode<Key, Value>* parent = current->parent;
+      while (parent != map->nil && current == parent->right) {
+        current = parent;
+        parent = parent->parent;
+      }
+      current = parent;
+    }
+    return *this;
+  }
+
+  const_iterator operator++(int) {
+    const_iterator tmp = *this;
+    ++(*this);
+    return tmp;
+  }
+
+  bool operator==(const const_iterator& other) const {
+    return current == other.current;
+  }
+
+  bool operator!=(const const_iterator& other) const {
+    return !(*this == other);
+  }
+};
+
+template <typename Key, typename Value>
 class s21_map<Key, Value>::iterator {
   RBNode<Key, Value>* current;
   const s21_map<Key, Value>* map;
@@ -23,13 +80,29 @@ class s21_map<Key, Value>::iterator {
     temp.second = current->value;
     return reinterpret_cast<value_type&>(temp);
   }
-
+  RBNode<Key, Value>* get_node() const { return current; }
   // Оператор доступа к члену
   value_type* operator->() const { return &(operator*()); }
 
   // Остальные методы итератора...
   iterator& operator++() {
-    // Реализация инкремента
+    if (current == map->nil) return *this;
+
+    if (current->right != map->nil) {
+      // Если есть правое поддерево - идём к минимальному элементу в нём
+      current = current->right;
+      while (current->left != map->nil) {
+        current = current->left;
+      }
+    } else {
+      // Иначе идём вверх до первого правого поворота
+      RBNode<Key, Value>* parent = current->parent;
+      while (parent != map->nil && current == parent->right) {
+        current = parent;
+        parent = parent->parent;
+      }
+      current = parent;
+    }
     return *this;
   }
 
@@ -39,6 +112,64 @@ class s21_map<Key, Value>::iterator {
 
   bool operator!=(const iterator& other) const { return !(*this == other); }
 };
+
+template <typename Key, typename Value>
+s21_map<Key, Value>::s21_map(std::initializer_list<value_type> const& items)
+    : s21_map() {  // Делегируем конструктору по умолчанию
+  for (const auto& item : items) {
+    insert(item.first, item.second);
+  }
+}
+template <typename Key, typename Value>
+s21_map<Key, Value>::s21_map(const s21_map& other) : s21_map() {
+  for (auto it = other.cbegin(); it != other.cend(); ++it) {
+    insert(it->first, it->second);
+  }
+}
+template <typename Key, typename Value>
+s21_map<Key, Value>::s21_map(s21_map&& other) noexcept
+    : root(other.root),
+      nil(other.nil),  // Используем существующий nil из other
+      size_(other.size_) {
+  // Приводим other в валидное пустое состояние
+  other.root = other.nil;
+  other.size_ = 0;
+  // Не трогаем other.nil - он теперь принадлежит новому объекту
+}
+template <typename Key, typename Value>
+s21_map<Key, Value>& s21_map<Key, Value>::operator=(s21_map&& other) noexcept {
+  if (this != &other) {
+    // Очищаем текущее содержимое
+    clear();
+    delete nil;  // Удаляем старый nil
+
+    // Перемещаем данные из other
+    root = other.root;
+    nil = other.nil;
+    size_ = other.size_;
+
+    // Создаем новый nil для other
+    other.nil = new RBNode<Key, Value>(Key(), Value(), BLACK);
+    other.nil->left = other.nil->right = other.nil->parent = other.nil;
+    other.root = other.nil;
+    other.size_ = 0;
+  }
+  return *this;
+}
+
+template <typename Key, typename Value>
+s21_map<Key, Value>& s21_map<Key, Value>::operator=(const s21_map& other) {
+  if (this != &other) {
+    // Создаем временную копию
+    s21_map temp(other);
+
+    // Обмениваем содержимое с текущим объектом
+    swap(temp);
+
+    // temp уничтожается здесь, освобождая старые данные
+  }
+  return *this;
+}
 
 template <typename Key, typename Value>
 typename s21_map<Key, Value>::iterator s21_map<Key, Value>::begin() {
@@ -56,6 +187,36 @@ typename s21_map<Key, Value>::iterator s21_map<Key, Value>::begin() {
 template <typename Key, typename Value>
 typename s21_map<Key, Value>::iterator s21_map<Key, Value>::end() {
   return iterator(nil, this);
+}
+
+template <typename Key, typename Value>
+typename s21_map<Key, Value>::const_iterator s21_map<Key, Value>::begin()
+    const {
+  if (root == nil) {
+    return end();
+  }
+
+  const RBNode<Key, Value>* node = root;
+  while (node->left != nil) {
+    node = node->left;
+  }
+  return const_iterator(node, this);
+}
+
+template <typename Key, typename Value>
+typename s21_map<Key, Value>::const_iterator s21_map<Key, Value>::end() const {
+  return const_iterator(nil, this);
+}
+
+template <typename Key, typename Value>
+typename s21_map<Key, Value>::const_iterator s21_map<Key, Value>::cbegin()
+    const {
+  return begin();
+}
+
+template <typename Key, typename Value>
+typename s21_map<Key, Value>::const_iterator s21_map<Key, Value>::cend() const {
+  return end();
 }
 
 template <typename Key, typename Value>
@@ -92,6 +253,34 @@ typename s21_map<Key, Value>::iterator s21_map<Key, Value>::find(
 }
 
 template <typename Key, typename Value>
+Value& s21_map<Key, Value>::at(const Key& key) {
+  RBNode<Key, Value>* node = root;
+  while (node != nil) {
+    if (key < node->key) {
+      node = node->left;
+    } else if (key > node->key) {
+      node = node->right;
+    } else {
+      return node->value;
+    }
+  }
+  throw std::out_of_range("Key not found in map");
+}
+template <typename Key, typename Value>
+const Value& s21_map<Key, Value>::at(const Key& key) const {
+  RBNode<Key, Value>* node = root;
+  while (node != nil) {
+    if (key < node->key) {
+      node = node->left;
+    } else if (key > node->key) {
+      node = node->right;
+    } else {
+      return node->value;
+    }
+  }
+  throw std::out_of_range("Key not found in map");
+}
+template <typename Key, typename Value>
 size_t s21_map<Key, Value>::size() {
   return this->size_;
 }
@@ -103,11 +292,9 @@ bool s21_map<Key, Value>::empty() {
 
 template <typename Key, typename Value>
 void s21_map<Key, Value>::clear() {
-  // Рекурсивная функция для удаления узлов
-  clearHelper(root);
-
-  // Сбрасываем корень и размер
-  root = nil;
+  while (root != nil) {
+    erase(begin());
+  }
   size_ = 0;
 }
 
@@ -350,3 +537,172 @@ void s21_map<Key, Value>::rightRotate(RBNode<Key, Value>* y) {
   x->right = y;
   y->parent = x;
 }
+
+template <typename Key, typename Value>
+void s21_map<Key, Value>::erase(iterator pos) {
+  if (pos == end() || pos.get_node() == nullptr) {
+    return;
+  }
+
+  RBNode<Key, Value>* z = pos.get_node();
+  RBNode<Key, Value>* y = z;
+  RBNode<Key, Value>* x = nullptr;
+  RBTreeColor y_original_color = y->color;
+
+  if (z->left == nil) {
+    x = z->right;
+    transplant(z, z->right);
+  } else if (z->right == nil) {
+    x = z->left;
+    transplant(z, z->left);
+  } else {
+    y = minimum(z->right);
+    y_original_color = y->color;
+    x = y->right;
+
+    if (y->parent == z) {
+      if (x != nil) x->parent = y;
+    } else {
+      transplant(y, y->right);
+      y->right = z->right;
+      y->right->parent = y;
+    }
+
+    transplant(z, y);
+    y->left = z->left;
+    y->left->parent = y;
+    y->color = z->color;
+  }
+
+  delete z;
+  size_--;
+
+  if (y_original_color == BLACK) {
+    eraseFixup(x);
+  }
+}
+
+template <typename Key, typename Value>
+void s21_map<Key, Value>::transplant(RBNode<Key, Value>* u,
+                                     RBNode<Key, Value>* v) {
+  if (u->parent == nil) {
+    root = v;
+  } else if (u == u->parent->left) {
+    u->parent->left = v;
+  } else {
+    u->parent->right = v;
+  }
+  v->parent = u->parent;
+}
+
+template <typename Key, typename Value>
+RBNode<Key, Value>* s21_map<Key, Value>::minimum(RBNode<Key, Value>* node) {
+  if (node == nil) return nil;
+  while (node->left != nil) {
+    node = node->left;
+  }
+  return node;
+}
+
+template <typename Key, typename Value>
+void s21_map<Key, Value>::eraseFixup(RBNode<Key, Value>* node) {
+  while (node != root && node->color == BLACK) {
+    if (node == node->parent->left) {
+      RBNode<Key, Value>* sibling = node->parent->right;
+
+      // Случай 1: брат красный
+      if (sibling->color == RED) {
+        sibling->color = BLACK;
+        node->parent->color = RED;
+        leftRotate(node->parent);
+        sibling = node->parent->right;
+      }
+
+      // Случай 2: оба ребенка брата черные
+      if (sibling->left->color == BLACK && sibling->right->color == BLACK) {
+        sibling->color = RED;
+        node = node->parent;
+      } else {
+        // Случай 3: правый ребенок брата черный
+        if (sibling->right->color == BLACK) {
+          sibling->left->color = BLACK;
+          sibling->color = RED;
+          rightRotate(sibling);
+          sibling = node->parent->right;
+        }
+
+        // Случай 4: правый ребенок брата красный
+        sibling->color = node->parent->color;
+        node->parent->color = BLACK;
+        sibling->right->color = BLACK;
+        leftRotate(node->parent);
+        node = root;
+      }
+    } else {
+      // Симметричный случай для правого поддерева
+      RBNode<Key, Value>* sibling = node->parent->left;
+
+      if (sibling->color == RED) {
+        sibling->color = BLACK;
+        node->parent->color = RED;
+        rightRotate(node->parent);
+        sibling = node->parent->left;
+      }
+
+      if (sibling->right->color == BLACK && sibling->left->color == BLACK) {
+        sibling->color = RED;
+        node = node->parent;
+      } else {
+        if (sibling->left->color == BLACK) {
+          sibling->right->color = BLACK;
+          sibling->color = RED;
+          leftRotate(sibling);
+          sibling = node->parent->left;
+        }
+
+        sibling->color = node->parent->color;
+        node->parent->color = BLACK;
+        sibling->left->color = BLACK;
+        rightRotate(node->parent);
+        node = root;
+      }
+    }
+  }
+  node->color = BLACK;
+}
+
+template <typename Key, typename Value>
+bool s21_map<Key, Value>::contains(const Key& key) const {
+  RBNode<Key, Value>* current = root;
+  while (current != nil) {
+    if (key < current->key) {
+      current = current->left;
+    } else if (key > current->key) {
+      current = current->right;
+    } else {
+      return true;
+    }
+  }
+  return false;
+}
+
+template <typename Key, typename Value>
+void s21_map<Key, Value>::swap(s21_map& other) {
+  // Обмениваем указатели на корни деревьев
+  std::swap(root, other.root);
+
+  // Обмениваем nil-узлы
+  std::swap(nil, other.nil);
+
+  // Обмениваем размеры
+  std::swap(size_, other.size_);
+}
+
+// template <typename Key, typename Value>
+// template <typename... Args>
+// std::vector<std::pair<typename s21_map<Key, Value>::iterator, bool>>
+// s21_map<Key, Value>::insert_many(Args&&... args) {
+//     std::vector<std::pair<iterator, bool>> results;
+//     (results.push_back(insert(std::forward<Args>(args))), ...);
+//     return results;
+// }
