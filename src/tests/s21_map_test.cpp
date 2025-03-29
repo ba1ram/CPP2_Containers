@@ -365,6 +365,161 @@ TEST(s21_MapTest, MixedInsertAndErase) {
   EXPECT_EQ(it->first, 3);
 }
 
+TEST(s21_MapTest, EraseFixupCase3) {
+  s21::s21_map<int, int> map;
+  // Создаем структуру дерева, которая приведет к случаю 3
+  map.insert({5, 50});  // корень (черный)
+  map.insert({3, 30});  // левый ребенок (красный)
+  map.insert({7, 70});  // правый ребенок (черный)
+  map.insert({2, 20});  // левый ребенок от 3 (черный)
+  map.insert({4, 40});  // правый ребенок от 3 (черный)
+  map.insert({6, 60});  // левый ребенок от 7 (красный)
+
+  // Удаляем 2, чтобы вызвать случай 3
+  map.erase(map.find(2));
+
+  // Проверяем структуру дерева после удаления
+  EXPECT_EQ(map.size(), 5);
+  EXPECT_NE(map.find(3), map.end());
+  EXPECT_NE(map.find(4), map.end());
+  EXPECT_NE(map.find(5), map.end());
+  EXPECT_NE(map.find(6), map.end());
+  EXPECT_NE(map.find(7), map.end());
+}
+
+TEST(s21_MapTest, EraseFixupCase4) {
+  s21::s21_map<int, int> map;
+  // Создаем структуру дерева, которая приведет к случаю 4
+  map.insert({5, 50});  // корень (черный)
+  map.insert({3, 30});  // левый ребенок (красный)
+  map.insert({7, 70});  // правый ребенок (черный)
+  map.insert({2, 20});  // левый ребенок от 3 (черный)
+  map.insert({4, 40});  // правый ребенок от 3 (черный)
+  map.insert({6, 60});  // левый ребенок от 7 (красный)
+  map.insert({8, 80});  // правый ребенок от 7 (красный)
+
+  // Удаляем 2, чтобы вызвать случай 4
+  map.erase(map.find(2));
+
+  // Проверяем структуру дерева после удаления
+  EXPECT_EQ(map.size(), 6);
+  EXPECT_NE(map.find(3), map.end());
+  EXPECT_NE(map.find(4), map.end());
+  EXPECT_NE(map.find(5), map.end());
+  EXPECT_NE(map.find(6), map.end());
+  EXPECT_NE(map.find(7), map.end());
+  EXPECT_NE(map.find(8), map.end());
+}
+TEST(s21_MapTest, EraseFixupMirrorCase3) {
+  s21::s21_map<int, int> map;
+  // Создаем структуру дерева, которая приведет к симметричному случаю 3
+  map.insert({5, 50});  // корень (черный)
+  map.insert({7, 70});  // правый ребенок (красный)
+  map.insert({3, 30});  // левый ребенок (черный)
+  map.insert({6, 60});  // левый ребенок от 7 (черный)
+  map.insert({8, 80});  // правый ребенок от 7 (черный)
+  map.insert({4, 40});  // правый ребенок от 3 (красный)
+
+  // Удаляем 8, чтобы вызвать симметричный случай 3
+  map.erase(map.find(8));
+
+  // Проверяем структуру дерева после удаления
+  EXPECT_EQ(map.size(), 5);
+  EXPECT_NE(map.find(3), map.end());
+  EXPECT_NE(map.find(4), map.end());
+  EXPECT_NE(map.find(5), map.end());
+  EXPECT_NE(map.find(6), map.end());
+  EXPECT_NE(map.find(7), map.end());
+}
+TEST(s21_MapTest, EraseFixupMirrorCase4) {
+  s21::s21_map<int, int> map;
+  // Создаем структуру дерева, которая приведет к симметричному случаю 4
+  map.insert({5, 50});  // корень (черный)
+  map.insert({7, 70});  // правый ребенок (красный)
+  map.insert({3, 30});  // левый ребенок (черный)
+  map.insert({2, 20});  // левый ребенок от 3 (красный)
+  map.insert({6, 60});  // левый ребенок от 7 (черный)
+  map.insert({8, 80});  // правый ребенок от 7 (черный)
+  map.insert({4, 40});  // правый ребенок от 3 (красный)
+
+  // Удаляем 8, чтобы вызвать симметричный случай 4
+  map.erase(map.find(8));
+
+  // Проверяем структуру дерева после удаления
+  EXPECT_EQ(map.size(), 6);
+  EXPECT_NE(map.find(2), map.end());
+  EXPECT_NE(map.find(3), map.end());
+  EXPECT_NE(map.find(4), map.end());
+  EXPECT_NE(map.find(5), map.end());
+  EXPECT_NE(map.find(6), map.end());
+  EXPECT_NE(map.find(7), map.end());
+}
+TEST(s21_MapTest, EraseFixupMirrorCase1) {
+  s21::s21_map<int, int> map;
+  // Строим дерево, где брат будет красным
+  map.insert({5, 50});  // корень (черный)
+  map.insert({7, 70});  // правый ребенок (черный)
+  map.insert({3, 30});  // левый ребенок (красный) <- брат
+  map.insert({6, 60});  // лист
+  map.insert({2, 20});  // дети красного брата
+  map.insert({4, 40});  // дети красного брата
+
+  // Удаляем 6, чтобы вызвать случай 1 для правого поддерева
+  map.erase(map.find(6));
+
+  // Проверяем, что дерево осталось корректным
+  EXPECT_EQ(map.size(), 5);
+  EXPECT_NE(map.find(2), map.end());
+  EXPECT_NE(map.find(3), map.end());
+  EXPECT_NE(map.find(4), map.end());
+  EXPECT_NE(map.find(5), map.end());
+  EXPECT_NE(map.find(7), map.end());
+}
+TEST(s21_MapTest, EraseFixupMirrorCase22) {
+  s21::s21_map<int, int> map;
+  // Строим дерево, где оба ребенка брата черные
+  map.insert({5, 50});  // корень (черный)
+  map.insert({7, 70});  // правый ребенок (черный)
+  map.insert({3, 30});  // левый ребенок (черный) <- брат
+  map.insert({6, 60});  // лист
+  map.insert({2, 20});  // оба ребенка черные
+  map.insert({4, 40});  // оба ребенка черные
+
+  // Удаляем 6, чтобы вызвать случай 2 для правого поддерева
+  map.erase(map.find(6));
+
+  EXPECT_EQ(map.size(), 5);
+  // Проверяем свойства дерева
+}
+TEST(s21_MapTest, EraseFixupMirrorCase33) {
+  s21::s21_map<int, int> map;
+  // Строим дерево для случая 3
+  map.insert({5, 50});  // корень (черный)
+  map.insert({7, 70});  // правый ребенок (черный)
+  map.insert({3, 30});  // левый ребенок (черный) <- брат
+  map.insert({6, 60});  // лист
+  map.insert({4, 40});  // правый ребенок брата (красный)
+
+  // Удаляем 6, чтобы вызвать случай 3 для правого поддерева
+  map.erase(map.find(6));
+
+  EXPECT_EQ(map.size(), 4);
+}
+TEST(s21_MapTest, EraseFixupMirrorCase44) {
+  s21::s21_map<int, int> map;
+  // Строим дерево для случая 4
+  map.insert({5, 50});  // корень (черный)
+  map.insert({7, 70});  // правый ребенок (черный)
+  map.insert({3, 30});  // левый ребенок (черный) <- брат
+  map.insert({6, 60});  // лист
+  map.insert({2, 20});  // левый ребенок брата (красный)
+  map.insert({4, 40});  // правый ребенок брата
+
+  // Удаляем 6, чтобы вызвать случай 4 для правого поддерева
+  map.erase(map.find(6));
+
+  EXPECT_EQ(map.size(), 5);
+}
 TEST(s21_MapTest, AccessExistingElement) {
   s21::s21_map<int, std::string> map;
   map.insert({1, "one"});

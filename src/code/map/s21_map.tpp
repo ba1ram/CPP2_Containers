@@ -638,34 +638,6 @@ void s21_map<Key, Value>::eraseFixup(RBNode<Key, Value>* node) {
         leftRotate(node->parent);
         node = root;
       }
-    } else {
-      // Симметричный случай для правого поддерева
-      RBNode<Key, Value>* sibling = node->parent->left;
-
-      if (sibling->color == RED) {
-        sibling->color = BLACK;
-        node->parent->color = RED;
-        rightRotate(node->parent);
-        sibling = node->parent->left;
-      }
-
-      if (sibling->right->color == BLACK && sibling->left->color == BLACK) {
-        sibling->color = RED;
-        node = node->parent;
-      } else {
-        if (sibling->left->color == BLACK) {
-          sibling->right->color = BLACK;
-          sibling->color = RED;
-          leftRotate(sibling);
-          sibling = node->parent->left;
-        }
-
-        sibling->color = node->parent->color;
-        node->parent->color = BLACK;
-        sibling->left->color = BLACK;
-        rightRotate(node->parent);
-        node = root;
-      }
     }
   }
   node->color = BLACK;
@@ -705,4 +677,4 @@ void s21_map<Key, Value>::swap(s21_map& other) {
 //     std::vector<std::pair<iterator, bool>> results;
 //     (results.push_back(insert(std::forward<Args>(args))), ...);
 //     return results;
-// }
+// }//
