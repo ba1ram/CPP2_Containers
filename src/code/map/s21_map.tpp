@@ -41,6 +41,57 @@ class s21_map<Key, Value>::iterator {
 };
 
 template <typename Key, typename Value>
+typename s21_map<Key, Value>::iterator s21_map<Key, Value>::begin() {
+  if (root == nil) {
+    return end();
+  }
+
+  RBNode<Key, Value>* node = root;
+  while (node->left != nil) {
+    node = node->left;
+  }
+  return iterator(node, this);
+}
+
+template <typename Key, typename Value>
+typename s21_map<Key, Value>::iterator s21_map<Key, Value>::end() {
+  return iterator(nil, this);
+}
+
+template <typename Key, typename Value>
+Value& s21_map<Key, Value>::operator[](const Key& key) {
+  // Пытаемся найти элемент
+  auto it = find(key);
+
+  // Если элемент не найден, вставляем новый с дефолтным значением
+  if (it == end()) {
+    auto result = insert(key, Value());  // Value() - значение по умолчанию
+    it = result.first;
+  }
+
+  // Возвращаем ссылку на значение
+  return it->second;
+}
+
+template <typename Key, typename Value>
+typename s21_map<Key, Value>::iterator s21_map<Key, Value>::find(
+    const Key& key) {
+  RBNode<Key, Value>* current = root;
+
+  while (current != nil) {
+    if (key < current->key) {
+      current = current->left;
+    } else if (key > current->key) {
+      current = current->right;
+    } else {
+      return iterator(current, this);  // Найден
+    }
+  }
+
+  return end();  // Не найден
+}
+
+template <typename Key, typename Value>
 size_t s21_map<Key, Value>::size() {
   return this->size_;
 }
@@ -112,6 +163,93 @@ s21_map<Key, Value>::insert(const value_type& value) {
   size_++;
 
   return {iterator(new_node, this), true};
+}
+
+template <typename Key, typename Value>
+std::pair<typename s21_map<Key, Value>::iterator, bool>
+s21_map<Key, Value>::insert(const Key& key, const Value& obj) {
+  RBNode<Key, Value>* parent = nil;
+  RBNode<Key, Value>* current = root;
+  bool is_left_child = false;
+
+  // Поиск места для вставки
+  while (current != nil) {
+    parent = current;
+    if (key < current->key) {
+      current = current->left;
+      is_left_child = true;
+    } else if (key > current->key) {
+      current = current->right;
+      is_left_child = false;
+    } else {
+      // Ключ уже существует
+      return std::make_pair(iterator(current, this), false);
+    }
+  }
+
+  // Создание нового узла
+  RBNode<Key, Value>* new_node = new RBNode<Key, Value>(key, obj, RED);
+  new_node->parent = parent;
+  new_node->left = nil;
+  new_node->right = nil;
+
+  // Присоединение к дереву
+  if (parent == nil) {
+    root = new_node;  // Дерево было пустым
+  } else if (is_left_child) {
+    parent->left = new_node;
+  } else {
+    parent->right = new_node;
+  }
+
+  // Балансировка
+  insertFixup(new_node);
+  size_++;
+
+  return std::make_pair(iterator(new_node, this), true);
+}
+
+template <typename Key, typename Value>
+std::pair<typename s21_map<Key, Value>::iterator, bool>
+s21_map<Key, Value>::insert_or_assign(const Key& key, const Value& obj) {
+  RBNode<Key, Value>* parent = nil;
+  RBNode<Key, Value>* current = root;
+  bool is_left_child = false;
+
+  // Поиск узла с заданным ключом
+  while (current != nil) {
+    parent = current;
+    if (key < current->key) {
+      current = current->left;
+      is_left_child = true;
+    } else if (key > current->key) {
+      current = current->right;
+      is_left_child = false;
+    } else {
+      // Ключ найден - обновляем значение
+      current->value = obj;  // Вот критически важная строка!
+      return std::make_pair(iterator(current, this), false);
+    }
+  }
+
+  // Ключ не найден - вставляем новый узел
+  RBNode<Key, Value>* new_node = new RBNode<Key, Value>(key, obj, RED);
+  new_node->parent = parent;
+  new_node->left = nil;
+  new_node->right = nil;
+
+  if (parent == nil) {
+    root = new_node;
+  } else if (is_left_child) {
+    parent->left = new_node;
+  } else {
+    parent->right = new_node;
+  }
+
+  insertFixup(new_node);
+  size_++;
+
+  return std::make_pair(iterator(new_node, this), true);
 }
 
 template <typename Key, typename Value>

@@ -51,11 +51,19 @@ class s21_map {
     root = nil;
   }
   ~s21_map() {
-    delete nil;  // Освобождаем память, выделенную для nil-узла
     clear();
+    delete nil;
   }
 
+  iterator begin();
+  iterator end();
+
+  Value& operator[](const Key& key);
+
+  iterator find(const Key& key);
   std::pair<iterator, bool> insert(const value_type& value);
+  std::pair<iterator, bool> insert(const Key& key, const Value& obj);
+  std::pair<iterator, bool> insert_or_assign(const Key& key, const Value& obj);
 
   size_t size();
   bool empty();
