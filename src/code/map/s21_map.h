@@ -1,5 +1,6 @@
 #pragma once
 #include <cstddef>
+#include <utility>
 
 namespace s21 {
 
@@ -32,7 +33,16 @@ class s21_map {
   RBNode<Key, Value>* nil;
   size_t size_;
 
+  void insertFixup(RBNode<Key, Value>* node);
+  void leftRotate(RBNode<Key, Value>* x);
+  void rightRotate(RBNode<Key, Value>* y);
+  void clearHelper(RBNode<Key, Value>* node);
+
  public:
+  using value_type = std::pair<const Key, Value>;
+
+  class iterator;
+
   s21_map() : size_(0) {
     nil = new RBNode<Key, Value>(Key(), Value(), BLACK);
     nil->left = nil;
@@ -42,8 +52,14 @@ class s21_map {
   }
   ~s21_map() {
     delete nil;  // Освобождаем память, выделенную для nil-узла
+    clear();
   }
+
+  std::pair<iterator, bool> insert(const value_type& value);
+
   size_t size();
+  bool empty();
+  void clear();
 };
 
 }  // namespace s21
