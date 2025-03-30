@@ -97,6 +97,7 @@ class s21_list {
   ~s21_list();  // Деструктор
 
   s21_list& operator=(const s21_list& other);  // Копирующее присваивание
+  s21_list<T>& operator=(s21_list&& other) noexcept;
 
   void push_back(const T& value);
   void push_front(const T& value);
@@ -104,6 +105,8 @@ class s21_list {
   void pop_front();
   T& front();
   T& back();
+  const T& front() const;
+  const T& back() const;
   void insert(Iterator pos, const T& value);
   void erase(Iterator pos);
 

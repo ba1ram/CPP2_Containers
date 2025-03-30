@@ -49,6 +49,23 @@ s21_list<T>& s21_list<T>::operator=(const s21_list& other) {
   }
   return *this;  // Поддержка цепочки присваиваний
 }
+template <typename T>
+s21_list<T>& s21_list<T>::operator=(s21_list&& other) noexcept {
+  if (this != &other) {  // Проверка на самоприсваивание
+    clear();             // Очищаем текущие данные
+
+    // "Перехватываем" данные из other
+    head = other.head;
+    tail = other.tail;
+    size_ = other.size_;
+
+    // Обнуляем other, чтобы деструктор не удалил данные
+    other.head = nullptr;
+    other.tail = nullptr;
+    other.size_ = 0;
+  }
+  return *this;
+}
 
 template <typename T>
 size_t s21_list<T>::size() const {
@@ -140,6 +157,18 @@ T& s21_list<T>::back() {
   if (tail == nullptr) {
     throw std::out_of_range("List is empty");
   }
+  return tail->data;
+}
+
+template <typename T>
+const T& s21_list<T>::front() const {
+  if (!head) throw std::out_of_range("List is empty");
+  return head->data;
+}
+
+template <typename T>
+const T& s21_list<T>::back() const {
+  if (!tail) throw std::out_of_range("List is empty");
   return tail->data;
 }
 
