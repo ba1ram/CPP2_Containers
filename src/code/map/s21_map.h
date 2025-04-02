@@ -2,6 +2,8 @@
 #include <cstddef>
 #include <utility>
 
+#include "../vector/s21_vector.h"
+
 namespace s21 {
 
 enum RBTreeColor { RED, BLACK };
@@ -89,6 +91,9 @@ class s21_map {
   size_t size();
   bool empty();
   void clear();
+
+  template <typename... Args>
+  s21_vector<std::pair<iterator, bool>> insert_many(Args&&... args);
 };
 
 }  // namespace s21

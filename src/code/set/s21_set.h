@@ -2,6 +2,8 @@
 #include <initializer_list>
 #include <utility>
 
+#include "../vector/s21_vector.h"
+
 namespace s21 {
 
 template <typename Key>
@@ -68,6 +70,9 @@ class s21_set {
 
   bool empty() const;
   size_t size() const;
+
+  template <typename... Args>
+  s21_vector<std::pair<iterator, bool>> insert_many(Args&&... args);
 
   void clear();
   std::pair<iterator, bool> insert(const value_type& value);

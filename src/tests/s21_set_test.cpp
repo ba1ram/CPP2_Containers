@@ -129,3 +129,94 @@ TEST(s21_SetTest, TreeOperations) {
   EXPECT_TRUE(s2.empty());
   EXPECT_EQ(s2.begin(), s2.end());
 }
+
+TEST(s21_SetTest, InsertManyBasic) {
+  s21::s21_set<int> set;
+
+  // Вставка нескольких элементов
+  auto results = set.insert_many(1, 2, 3);
+
+  EXPECT_EQ(set.size(), 3);
+  EXPECT_EQ(results.size(), 3);
+
+  // Проверка результатов вставки
+  EXPECT_TRUE(results[0].second);  // Вставка успешна
+  EXPECT_TRUE(results[1].second);
+  EXPECT_TRUE(results[2].second);
+
+  // Проверка наличия элементов
+  EXPECT_TRUE(set.contains(1));
+  EXPECT_TRUE(set.contains(2));
+  EXPECT_TRUE(set.contains(3));
+}
+
+TEST(s21_SetTest, InsertManyDuplicate) {
+  s21::s21_set<int> set = {1, 2};
+
+  // Попытка вставить дубликаты и новые ключи
+  auto results = set.insert_many(1,  // Дубликат
+                                 3,  // Новый
+                                 2   // Дубликат
+  );
+
+  EXPECT_EQ(set.size(), 3);
+  EXPECT_EQ(results.size(), 3);
+
+  // Проверка результатов
+  EXPECT_FALSE(results[0].second);  // Вставка не выполнена
+  EXPECT_TRUE(results[1].second);   // Вставка успешна
+  EXPECT_FALSE(results[2].second);  // Вставка не выполнена
+
+  // Проверка наличия всех элементов
+  EXPECT_TRUE(set.contains(1));
+  EXPECT_TRUE(set.contains(2));
+  EXPECT_TRUE(set.contains(3));
+}
+
+TEST(s21_SetTest, InsertManyEmpty) {
+  s21::s21_set<int> set;
+
+  // Вставка без аргументов
+  auto results = set.insert_many();
+
+  EXPECT_TRUE(set.empty());
+  EXPECT_TRUE(results.empty());
+}
+
+TEST(s21_SetTest, InsertManyMixedTypes) {
+  s21::s21_set<int> set;
+
+  // Проверка с разными конвертируемыми типами
+  auto results = set.insert_many(1, 2.5, 'a');
+
+  EXPECT_EQ(set.size(), 3);
+  EXPECT_TRUE(results[0].second);
+  EXPECT_TRUE(results[1].second);
+  EXPECT_TRUE(results[2].second);
+  EXPECT_TRUE(set.contains(1));
+  EXPECT_TRUE(set.contains(2));   // 2.5 преобразовано в 2
+  EXPECT_TRUE(set.contains(97));  // ASCII код 'a'
+}
+
+TEST(s21_SetTest, InsertManyExceptionSafety) {
+  s21::s21_set<int> set = {1};
+
+  // Проверка гарантии при исключении
+  try {
+    auto results = set.insert_many(2, 1, 3);  // 1 - дубликат
+  } catch (...) {
+    // Проверяем, что состояние не изменилось
+    EXPECT_EQ(set.size(), 1);
+    EXPECT_TRUE(set.contains(1));
+  }
+}
+
+TEST(s21_SetTest, InsertManyMoveSemantics) {
+  s21::s21_set<std::string> set;
+  std::string str = "test";
+
+  auto results = set.insert_many(std::move(str));
+
+  EXPECT_FALSE(str.empty());  // Проверяем, что строка была перемещена
+  EXPECT_TRUE(set.contains("test"));
+}

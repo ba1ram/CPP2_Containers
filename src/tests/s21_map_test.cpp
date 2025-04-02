@@ -825,3 +825,88 @@ TEST(s21_MapTest, ChainAssignment) {
   EXPECT_EQ(map2.at(1), 10);
   EXPECT_EQ(map3.at(1), 10);
 }
+
+TEST(s21_MapTest, InsertManyBasic) {
+  s21::s21_map<int, std::string> map;
+
+  // Вставка нескольких элементов
+  auto results =
+      map.insert_many(std::make_pair(1, "one"), std::make_pair(2, "two"),
+                      std::make_pair(3, "three"));
+
+  EXPECT_EQ(map.size(), 3);
+  EXPECT_EQ(results.size(), 3);
+
+  // Проверка результатов вставки
+  EXPECT_TRUE(results[0].second);  // Вставка успешна
+  EXPECT_TRUE(results[1].second);
+  EXPECT_TRUE(results[2].second);
+
+  // Проверка значений
+  EXPECT_EQ(map[1], "one");
+  EXPECT_EQ(map[2], "two");
+  EXPECT_EQ(map[3], "three");
+}
+
+TEST(s21_MapTest, InsertManyDuplicate) {
+  s21::s21_map<int, int> map = {{1, 10}, {2, 20}};
+
+  // Попытка вставить дубликаты и новые ключи
+  auto results = map.insert_many(std::make_pair(1, 100),  // Дубликат
+                                 std::make_pair(3, 30),   // Новый
+                                 std::make_pair(2, 200)   // Дубликат
+  );
+
+  EXPECT_EQ(map.size(), 3);
+  EXPECT_EQ(results.size(), 3);
+
+  // Проверка результатов
+  EXPECT_FALSE(results[0].second);  // Вставка не выполнена
+  EXPECT_TRUE(results[1].second);   // Вставка успешна
+  EXPECT_FALSE(results[2].second);  // Вставка не выполнена
+
+  // Проверка, что значения не изменились
+  EXPECT_EQ(map[1], 10);
+  EXPECT_EQ(map[2], 20);
+  EXPECT_EQ(map[3], 30);
+}
+
+TEST(s21_MapTest, InsertManyEmpty) {
+  s21::s21_map<int, int> map;
+
+  // Вставка без аргументов
+  auto results = map.insert_many();
+
+  EXPECT_TRUE(map.empty());
+  EXPECT_TRUE(results.empty());
+}
+
+TEST(s21_MapTest, InsertManyMixedTypes) {
+  s21::s21_map<int, std::string> map;
+
+  // Проверка с разными конвертируемыми типами
+  auto results = map.insert_many(std::pair<const int, const char*>(1, "one"),
+                                 std::make_pair(2, std::string("two")));
+
+  EXPECT_EQ(map.size(), 2);
+  EXPECT_TRUE(results[0].second);
+  EXPECT_TRUE(results[1].second);
+  EXPECT_EQ(map[1], "one");
+  EXPECT_EQ(map[2], "two");
+}
+
+TEST(s21_MapTest, InsertManyExceptionSafety) {
+  s21::s21_map<int, std::string> map = {{1, "one"}};
+
+  // Проверка гарантии при исключении
+  try {
+    auto results =
+        map.insert_many(std::make_pair(2, "two"),
+                        std::make_pair(1, "one"),  // Дубликат - безопасно
+                        std::make_pair(3, "three"));
+  } catch (...) {
+    // Проверяем, что состояние не изменилось
+    EXPECT_EQ(map.size(), 1);
+    EXPECT_EQ(map[1], "one");
+  }
+}

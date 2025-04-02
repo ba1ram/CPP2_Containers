@@ -670,11 +670,11 @@ void s21_map<Key, Value>::swap(s21_map& other) {
   std::swap(size_, other.size_);
 }
 
-// template <typename Key, typename Value>
-// template <typename... Args>
-// std::vector<std::pair<typename s21_map<Key, Value>::iterator, bool>>
-// s21_map<Key, Value>::insert_many(Args&&... args) {
-//     std::vector<std::pair<iterator, bool>> results;
-//     (results.push_back(insert(std::forward<Args>(args))), ...);
-//     return results;
-// }//
+template <typename Key, typename Value>
+template <typename... Args>
+s21_vector<std::pair<typename s21_map<Key, Value>::iterator, bool>>
+s21_map<Key, Value>::insert_many(Args&&... args) {
+  s21_vector<std::pair<iterator, bool>> results;
+  (results.push_back(insert(std::forward<Args>(args))), ...);
+  return results;
+}

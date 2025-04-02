@@ -270,3 +270,13 @@ typename s21_set<Key>::Node* s21_set<Key>::maximum(Node* node) const {
   }
   return node;
 }
+
+template <typename Key>
+template <typename... Args>
+s21_vector<std::pair<typename s21_set<Key>::iterator, bool>>
+s21_set<Key>::insert_many(Args&&... args) {
+  s21_vector<std::pair<iterator, bool>> results;
+  results.reserve(sizeof...(Args));
+  (results.push_back(insert(std::forward<Args>(args))), ...);
+  return results;
+}
