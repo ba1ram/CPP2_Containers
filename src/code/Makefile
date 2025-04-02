@@ -5,7 +5,7 @@ COMP_FLAGS=-std=c++17 -Werror -Wextra -Wall
 STYLE_FLAGS=-style=Google
 
 LIB=s21_containers.a
-CPP_DIRS=./list ./map ./queue ./set
+CPP_DIRS=./list ./map ./queue ./set ./stack
 CPP_SRC = $(wildcard $(addsuffix /*.cpp, $(CPP_DIRS)))
 OBJ=$(CPP_SRC:.cpp=.o)
 
