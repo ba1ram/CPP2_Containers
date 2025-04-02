@@ -5,3 +5,4 @@
 #include "./queue/s21_queue.h"
 #include "./set/s21_set.h"
 #include "./stack/s21_stack.h"
+#include "./vector/s21_vector.h"
