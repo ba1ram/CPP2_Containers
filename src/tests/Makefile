@@ -1,7 +1,7 @@
 MAKEFLAGS += --no-print-directory
 
 COMP=g++
-COMP_FLAGS=-std=c++17 -Werror -Wextra -Wall
+COMP_FLAGS=-std=c++20 -Werror -Wextra -Wall
 TEST_LIB_FLAGS=-lgtest -pthread
 GFLAGS = --coverage -fprofile-arcs -ftest-coverage
 STYLE_FLAGS=-style=Google

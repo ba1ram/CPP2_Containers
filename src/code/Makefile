@@ -1,7 +1,7 @@
 MAKEFLAGS += --no-print-directory
 
 COMP=g++
-COMP_FLAGS=-std=c++17 -Werror -Wextra -Wall
+COMP_FLAGS=-std=c++20 -Werror -Wextra -Wall
 STYLE_FLAGS=-style=Google
 
 LIB=s21_containers.a
