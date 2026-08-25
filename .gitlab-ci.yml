@@ -1,0 +1,55 @@
+stages:
+  - build
+  - style_test
+  - unit_tests
+  - deploy
+  - leaks_test
+
+  
+build:
+  stage: build
+  script:
+    - cd src/
+    - make create_static_lib
+  after_script:
+    - bash src/sendBot.sh "build"
+  artifacts:
+    paths:
+    - src/code/s21_containers.a
+    expire_in: 30 days
+  allow_failure: false
+
+clang_format:
+  stage: style_test
+  script:
+    - cd src/
+    - make style_check
+
+  after_script:
+    - bash src/sendBot.sh "style_test"
+  allow_failure: false
+
+unit_tests:
+  stage: unit_tests
+  script:
+    - cd src/
+    - make run_unit_test
+    - make gcov_report
+  after_script:
+    - bash src/sendBot.sh "unit_tests"
+  artifacts:
+    paths:
+    - src/tests/coverage
+    expire_in: 30 days
+  when: on_success
+  allow_failure: false
+
+leaks_test:
+  stage: leaks_test
+  script:
+    - cd src/
+    - make leaks_test
+  after_script:
+    - bash src/sendBot.sh "leaks_test"
+  when: on_success
+  allow_failure: false
